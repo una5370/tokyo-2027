@@ -104,6 +104,19 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .bk .what p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
 .bk .n{font-size:13px;background:var(--meal-soft);border-radius:8px;padding:6px 9px;align-self:start}
 .bk .n b{display:block;font-size:11px;color:var(--meal)}
+.pola{float:right;margin:2px 2px 6px 12px;padding:4px 4px 14px;background:#fff;border:0;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:zoom-in;transform:rotate(2.5deg);transition:transform .15s;position:relative;font-weight:400}
+li:nth-child(odd) .pola{transform:rotate(-2.5deg)}
+.pola:hover,.pola:focus-visible{transform:rotate(0) scale(1.06)}
+.pola img{display:block;width:76px;height:58px;object-fit:cover;background:#e9eef3}
+.pola::after{content:"";position:absolute;top:-6px;left:50%;width:30px;height:11px;margin-left:-15px;background:rgba(224,162,59,.55);transform:rotate(-4deg)}
+dialog.lb{border:0;padding:12px 12px 10px;border-radius:6px;background:#fff;color:#18263a;max-width:min(92vw,960px);box-shadow:0 10px 40px rgba(0,0,0,.4)}
+dialog.lb::backdrop{background:rgba(10,18,28,.75)}
+dialog.lb img{display:block;max-width:100%;max-height:72vh;margin:0 auto;border-radius:2px}
+.lb-cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px;flex-wrap:wrap}
+.lb-cap b{font-size:16px}
+.lb-cap small{font-size:11.5px;color:#5d6b7d}
+.lb-cap a{color:#5d6b7d}
+.lb-x{position:absolute;top:6px;right:6px;width:32px;height:32px;padding:0;border-radius:50%;background:rgba(0,0,0,.55);border:0;color:#fff;font-size:18px;line-height:32px}
 .notes{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .notes ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 footer{font-size:12px;color:var(--muted)}
@@ -165,11 +178,17 @@ footer{font-size:12px;color:var(--muted)}
       <li><b>1/22 行李寄放</b>：確認青達雪具店能否代放；不行就用越後湯澤站置物櫃（大型櫃可能不夠 6 人份）。</li>
       <li><b>岩原、石打丸山交通</b>：確認飯店或雪具店是否接送，不然查雪場接駁巴士時刻。</li>
       <li><b>屋形船</b>：已訂好 1/23 18:00 船宿釣新。不吃生魚片的人請先告訴團長，要事先跟船家換餐。</li>
-      <li><b>富士山高速巴士（1/24）</b>：去程新宿 06:45–06:55 班次、回程 17:30 前後<b>河口湖站</b>上車的班次都要先訂，週末很快賣完。</li>
-      <li><b>1/24 雨備</b>：出發前 2–3 天看河口湖天氣，陰雨就改走 1/24 底下的「雨天備案：鎌倉＋江之島」，富士山巴士記得取消。</li>
+      <li><b>富士山包車（1/24）</b>：06:30 日暮里出發，10 小時（含過路費、停車費），超時每小時加價。跟業者確認：超時未滿 1 小時怎麼算、司機餐費要不要另付、最晚什麼時候要決定改去鎌倉。</li>
+      <li><b>纜車開門時間</b>：網路寫 8:30，冬天可能不同，出發前一週打 0555-72-0363 或看官網確認。如果 9:00 才開，就改 07:00 出發。</li>
+      <li><b>1/24 雨備</b>：前一晚看天氣，雲多就跟司機說改去鎌倉＋江之島（同價），行程在 1/24 底下的「雨天備案」。</li>
     </ul>
   </section>
-  <footer>時間為預估，交通時刻請以出發前查詢為準。</footer>
+  <footer>時間為預估，交通時刻請以出發前查詢為準。景點照片來自 Wikimedia Commons 自由授權圖片，點開照片可看作者與授權。</footer>
+  <dialog class="lb" id="lb" aria-label="景點照片">
+    <button type="button" class="lb-x" id="lb-x" aria-label="關閉">✕</button>
+    <img id="lb-img" alt="">
+    <div class="lb-cap"><b id="lb-t"></b><small id="lb-c"></small></div>
+  </dialog>
 </div>
 
 <script>
@@ -196,13 +215,32 @@ const CLAIMS = {
 };
 /* ==================== 以下不用改 ==================== */
 
+// 景點照片：Wikimedia Commons 自由授權圖片（點開可看作者與授權）
+const PHOTOS = {
+  ameyoko: {"cap": "上野・阿美橫丁", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Ameyoko_June_2022.jpg/330px-Ameyoko_June_2022.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Ameyoko_June_2022.jpg/960px-Ameyoko_June_2022.jpg", "a": "Syced", "lic": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Ameyoko_June_2022.jpg"},
+  yuzawa: {"cap": "越後湯澤站的雪", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/EchigoYuzawa_Stn_snow_202601_01.jpg/330px-EchigoYuzawa_Stn_snow_202601_01.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/EchigoYuzawa_Stn_snow_202601_01.jpg/960px-EchigoYuzawa_Stn_snow_202601_01.jpg", "a": "KQuhen", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:EchigoYuzawa_Stn_snow_202601_01.jpg"},
+  iwappara: {"cap": "岩原滑雪場", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Iwappara.jpg/330px-Iwappara.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Iwappara.jpg/960px-Iwappara.jpg", "a": "Famifamifami", "lic": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Iwappara.jpg"},
+  gotokuji: {"cap": "豪德寺的招財貓", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Maneki-neko_%28Japanese_Lucky_Cat%29_Statues_at_Gotokuji_Temple%2C_Tokyo.jpg/330px-Maneki-neko_%28Japanese_Lucky_Cat%29_Statues_at_Gotokuji_Temple%2C_Tokyo.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Maneki-neko_%28Japanese_Lucky_Cat%29_Statues_at_Gotokuji_Temple%2C_Tokyo.jpg/960px-Maneki-neko_%28Japanese_Lucky_Cat%29_Statues_at_Gotokuji_Temple%2C_Tokyo.jpg", "a": "Niwrat", "lic": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Maneki-neko_(Japanese_Lucky_Cat)_Statues_at_Gotokuji_Temple,_Tokyo.jpg"},
+  yakata: {"cap": "隅田川的屋形船", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Yakatabune_Sumida_1.jpg/330px-Yakatabune_Sumida_1.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Yakatabune_Sumida_1.jpg/960px-Yakatabune_Sumida_1.jpg", "a": "Nurg", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Yakatabune_Sumida_1.jpg"},
+  ropeway: {"cap": "富士山全景纜車看河口湖", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/KachikachiyamaRopeway.JPG/330px-KachikachiyamaRopeway.JPG", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/KachikachiyamaRopeway.JPG/960px-KachikachiyamaRopeway.JPG", "a": "Ippukucho", "lic": "CC BY 3.0", "u": "https://commons.wikimedia.org/wiki/File:KachikachiyamaRopeway.JPG"},
+  oshino: {"cap": "忍野八海與富士山", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/080103_hakkai_fuji.jpg/330px-080103_hakkai_fuji.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/080103_hakkai_fuji.jpg/960px-080103_hakkai_fuji.jpg", "a": "名古屋太郎", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:080103_hakkai_fuji.jpg"},
+  yamanaka: {"cap": "山中湖與富士山", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Yamanakako_Lake.jpg/330px-Yamanakako_Lake.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Yamanakako_Lake.jpg/960px-Yamanakako_Lake.jpg", "a": "Jordy Meow", "lic": "CC BY 3.0", "u": "https://commons.wikimedia.org/wiki/File:Yamanakako_Lake.jpg"},
+  zeniarai: {"cap": "錢洗弁財天", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Zeniarai_Benten_shrine.jpg/330px-Zeniarai_Benten_shrine.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Zeniarai_Benten_shrine.jpg/960px-Zeniarai_Benten_shrine.jpg", "a": "Bernard Gagnon", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Zeniarai_Benten_shrine.jpg"},
+  sasuke: {"cap": "佐助稻荷神社的紅鳥居", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Sasuke_Inari_01.jpg/330px-Sasuke_Inari_01.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Sasuke_Inari_01.jpg/960px-Sasuke_Inari_01.jpg", "a": "Quercus acuta", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Sasuke_Inari_01.jpg"},
+  komachi: {"cap": "鎌倉小町通", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Komachi_Dori-Kamakura.jpg/330px-Komachi_Dori-Kamakura.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Komachi_Dori-Kamakura.jpg/960px-Komachi_Dori-Kamakura.jpg", "a": "Urashimataro", "lic": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Komachi_Dori-Kamakura.jpg"},
+  daibutsu: {"cap": "鎌倉大佛", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Kamakura_Daibutsu_20170210.jpg/330px-Kamakura_Daibutsu_20170210.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Kamakura_Daibutsu_20170210.jpg/960px-Kamakura_Daibutsu_20170210.jpg", "a": "Suicasmo", "lic": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Kamakura_Daibutsu_20170210.jpg"},
+  aquarium: {"cap": "新江之島水族館的水母", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Chrysaora_hysoscella_from_Enoshima_Aquarium.jpg/330px-Chrysaora_hysoscella_from_Enoshima_Aquarium.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Chrysaora_hysoscella_from_Enoshima_Aquarium.jpg/960px-Chrysaora_hysoscella_from_Enoshima_Aquarium.jpg", "a": "Ishikawa Ken from Kamakura, Japan", "lic": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:Chrysaora_hysoscella_from_Enoshima_Aquarium.jpg"},
+  seacandle: {"cap": "江之島 Sea Candle", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Enoshima_Lighthouse_130809_1.jpg/330px-Enoshima_Lighthouse_130809_1.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Enoshima_Lighthouse_130809_1.jpg/960px-Enoshima_Lighthouse_130809_1.jpg", "a": "DXR", "lic": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Enoshima_Lighthouse_130809_1.jpg"},
+  yanaka: {"cap": "谷中銀座", "s": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Yanaka_Ginza_entrance.jpg/330px-Yanaka_Ginza_entrance.jpg", "l": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Yanaka_Ginza_entrance.jpg/960px-Yanaka_Ginza_entrance.jpg", "a": "1904.CC", "lic": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Yanaka_Ginza_entrance.jpg"}
+};
+
 const DAYS = [
  {id:"d1", m:"1月", d:"19", w:"二", title:"抵達・上野", stay:"住 上野", items:[
   {t:"07:00", b:"抵達成田機場", p:"入境、領行李約 1 小時"},
   {t:"08:30", b:"京成 Skyliner → 京成上野", p:"約 45 分鐘直達，避開通勤尖峰轉乘", tag:"交通"},
   {t:"09:30", b:"到飯店寄放行李", p:"京成上野站步行即到"},
   {slot:"d1-lunch", t:"11:30", label:"1/19 午餐", area:"上野・阿美橫丁、御徒町", hint:"剛下紅眼班機，選走路可到的就好"},
-  {t:"午後", b:"自由活動", p:"上野公園、阿美橫丁；體力好可搭銀座線到淺草（約 5 分）。累了就回飯店休息"},
+  {ph:"ameyoko", t:"午後", b:"自由活動", p:"上野公園、阿美橫丁；體力好可搭銀座線到淺草（約 5 分）。累了就回飯店休息"},
   {t:"15:00", b:"飯店正式 check-in", p:"以飯店公告時間為準"},
   {slot:"d1-dinner", t:"18:30", label:"1/19 晚餐", area:"上野・御徒町", hint:"燒肉、居酒屋選擇多，6 人建議訂位"}
  ]},
@@ -211,13 +249,13 @@ const DAYS = [
   {slot:"d2-lunch", t:"12:00", label:"1/20 午餐", area:"上野車站周邊・秋葉原", hint:"吃完要回飯店拿行李，別離上野太遠"},
   {t:"14:30", b:"回飯店取行李"},
   {t:"15:00–16:00", b:"上越新幹線 上野 → 越後湯澤", p:"約 70–80 分鐘。一般電車要 3 小時以上，趕不上 18:30 租雪具", tag:"交通"},
-  {t:"17:30", b:"抵達越後湯澤"},
+  {ph:"yuzawa", t:"17:30", b:"抵達越後湯澤"},
   {slot:"d2-dinner", t:"17:30", label:"1/20 晚餐", area:"越後湯澤站內・站前", hint:"18:30 要租雪具，可以 17:30 先在站內吃；或租完到飯店附近吃。飯店附近店少，找之前先確認營業時間"},
   {t:"18:30", b:"青達雪具店 租雪具", p:"租完由店家載到飯店", tag:"滑雪"}
  ]},
  {id:"d3", m:"1月", d:"21", w:"四", title:"岩原滑雪場 一整天", stay:"住 越後湯澤", items:[
   {t:"早上", b:"早餐後出發到岩原滑雪場", p:"交通方式待確認：接駁巴士或計程車", tag:"滑雪"},
-  {t:"整天", b:"岩原滑雪場"},
+  {ph:"iwappara", t:"整天", b:"岩原滑雪場"},
   {fixed:true, t:"12:00", b:"午餐：雪場餐廳", p:"現場決定，不用認領"},
   {t:"16:00", b:"收板回飯店，泡湯休息"},
   {slot:"d3-dinner", t:"18:30", label:"1/21 晚餐", area:"越後湯澤溫泉街・站前", hint:"新潟米、蕎麥麵、日本酒；滑完雪會很餓"}
@@ -232,48 +270,48 @@ const DAYS = [
   {t:"晚上", b:"日暮里飯店 check-in"}
  ]},
  {id:"d5", m:"1月", d:"23", w:"六", title:"自由行＋晚上屋形船", stay:"住 日暮里", items:[
-  {t:"白天", b:"自由行，各自安排", p:"想去哪就去哪，午餐也各自解決。想拜招財貓的可參考：豪德寺（世田谷）、小網神社（人形町，金運）、今戶神社（淺草附近）"},
+  {ph:"gotokuji", t:"白天", b:"自由行，各自安排", p:"想去哪就去哪，午餐也各自解決。想拜招財貓的可參考：豪德寺（世田谷）、小網神社（人形町，金運）、今戶神社（淺草附近）"},
   {t:"17:45", b:"全員到淺草「船宿 釣新」集合", p:"訂單規定須提前 15 分鐘到，逾時不候。確切地址看訂單的「體驗地點」", tag:"集合"},
-  {fixed:true, t:"18:00", b:"晚餐：屋形船（已預訂）", p:"共乘式・春日套餐 6 人，約 2.5 小時，飲料無限暢飲。生魚片拼盤、松葉蟹、天婦羅、蛤蠣飯。不吃生食的人可換烤牛肉或煮魚，要先跟船家說"},
+  {ph:"yakata", fixed:true, t:"18:00", b:"晚餐：屋形船（已預訂）", p:"共乘式・春日套餐 6 人，約 2.5 小時，飲料無限暢飲。生魚片拼盤、松葉蟹、天婦羅、蛤蠣飯。不吃生食的人可換烤牛肉或煮魚，要先跟船家說"},
   {t:"20:30", b:"下船，回日暮里"}
  ]},
- {id:"d6", m:"1月", d:"24", w:"日", title:"富士山・河口湖一日遊", stay:"住 日暮里", items:[
-  {t:"前 2–3 天", b:"看天氣預報決定要不要去", p:"河口湖一帶陰天就看不到富士山，改走下面的「雨天備案：鎌倉＋江之島」"},
-  {t:"05:45", b:"出門，日暮里 → 新宿", p:"JR 山手線約 25 分，下車後走到新宿南口「Busta 新宿」4 樓還要 5–10 分。6 人一起走，提早出門比較穩", tag:"交通"},
-  {t:"06:45–06:55", b:"高速巴士 新宿 → 河口湖站", p:"車程約 1 小時 45 分。全車對號座，去回程都要先在網路訂好", tag:"交通"},
-  {t:"08:30–08:40", b:"抵達河口湖站，羅森便利店拍富士山", p:"站前那間「富士山在屋頂上」的羅森，順便買早餐和零食。人很多，拍照不要站到馬路上。當地曾架黑網擋住視線，出發前查一下最近狀況，被擋就跳過"},
-  {t:"09:15", b:"富士山全景纜車（河口湖）", p:"從車站走到湖邊約 15 分。週末要排隊，早點到比較好；山頂看富士山和整個河口湖。強風或冬季檢修會停駛，前一天查官網"},
-  {fixed:true, t:"12:00", b:"午餐：河口湖湖畔，當天沿湖邊找", p:"不用認領。推薦山梨名物「餺飥」(ほうとう) 烏龍麵鍋，冬天吃很暖"},
-  {t:"13:30", b:"搭巴士到忍野八海", p:"河口湖站搭往忍野八海的巴士（富士湖號），約 30 分。湧泉池水非常清澈，背景就是富士山。冬天約一小時一班，去回程要搭哪班先查好時刻表", tag:"交通"},
-  {t:"15:30", b:"忍野八海搭巴士回河口湖站", p:"約 30 分。錯過就要多等一小時，提早到站牌", tag:"交通"},
-  {fixed:true, t:"16:00", b:"晚餐：河口湖站附近買食物，上車吃", p:"不用認領。順便買伴手禮；天氣好的話，日落（約 16:55）前後可以在站前看富士山被夕陽染色"},
-  {t:"17:30 前後", b:"高速巴士 河口湖站 → 新宿", p:"回程訂河口湖站上車。週日傍晚中央道常塞車，回到新宿約 20–21 點，可能更晚", tag:"交通"},
-  {t:"20:00–21:00", b:"新宿 → 日暮里", p:"JR 山手線約 25 分", tag:"交通"}
+ {id:"d6", m:"1月", d:"24", w:"日", title:"富士山包車一日遊", stay:"住 日暮里", items:[
+  {t:"前一晚", b:"看天氣決定去富士山還是鎌倉", p:"看 tenki.jp「富士山」預報或河口湖即時攝影機。雲多看不到富士山，就跟司機說改去鎌倉＋江之島（同一台車、同價，見下方備案）。早餐自行準備"},
+  {t:"06:30", tag:"包車", b:"日暮里飯店門口上車", p:"車上不能吃東西。車程約 1 小時 50 分，中途不停，出發前先上廁所"},
+  {t:"08:20", b:"河口湖站前羅森下車", p:"想買早餐的在這裡買，順便拍照。店門口不能停車，買完走到司機停車的地方"},
+  {ph:"ropeway", t:"08:30", b:"富士山全景纜車（買來回票）", p:"一開門就搭，排隊最短、雲最少。山頂有兔子神社，可看富士山和整個河口湖。來回成人約 ¥900–1,000。強風或冬季檢修會停駛；冬天幾點開門出發前一週確認"},
+  {t:"纜車停駛時", b:"全員在河口湖邊走走，提早去忍野八海", p:"沿湖邊散步拍富士山，9:00 後逛河口湖香草館，有開的話逛纜車站旁的富士山餅乾店。風大很冷，多待室內。約 9:45 上車，10:10 左右到忍野八海，後面行程照常"},
+  {t:"08:30–10:00", b:"不搭纜車的人：吃早餐、逛河口湖香草館", p:"河口湖香草館 9:00–17:30（11–3 月），免費，從車站走約 10–15 分。逛完走到纜車站（約 15–20 分），或請司機來接"},
+  {t:"10:00", tag:"集合", b:"纜車站門口會合", p:"纜車站旁有富士山餅乾店（FUJIYAMA COOKIE，營業時間待確認）。纜車排隊比預期久，就在 LINE 群組說一聲"},
+  {ph:"oshino", t:"10:25", b:"忍野八海", p:"約 1 小時。池塘在戶外、免費，早點到觀光團比較少，小吃攤 9:30 前後陸續開"},
+  {fixed:true, t:"11:30", b:"午餐：忍野八海或山中湖附近，當天找", p:"不用認領。推薦山梨名物「餺飥」(ほうとう) 烏龍麵鍋，冬天吃很暖"},
+  {ph:"yamanaka", t:"12:45", b:"山中湖", p:"山中湖全景台（路面結冰就不上去，司機判斷）、長池親水公園或平野之濱，隔著湖看富士山"},
+  {t:"14:15", tag:"包車", b:"從山中湖回東京", p:"週日下午會塞車，約 16:45–18:15 到日暮里。包車 10 小時算到 16:30，想不超時就 14:00 出發"},
+  {fixed:true, t:"晚上", b:"晚餐：回東京再決定", p:"不用認領"}
  ], backup:{
-  title:"雨天備案：鎌倉＋江之島", sub:"富士山看不到時改走這條",
+  title:"雨天備案：鎌倉＋江之島", sub:"同一台包車、同價，看不到富士山時改走這條",
   tips:[
-   "<b>前一晚決定</b>：1/23 晚上看 tenki.jp「富士山」預報或河口湖即時攝影機，雲多就改走這條",
-   "<b>記得取消富士山巴士</b>：來回兩段都要取消，先確認取消期限和手續費",
+   "<b>前一晚決定</b>：雲多就跟司機說改去鎌倉。鎌倉不用太早到，跟業者確認能否改 08:00 出發、早出發加價能不能扣掉",
    "<b>防寒</b>：1 月湘南白天約 10°C，海風很冷。直接穿滑雪外套，帶帽子、圍巾、手套，便利商店買暖暖包（カイロ）",
-   "<b>交通</b>：全程刷 Suica。早上到鎌倉站時先買好江之電一日券「のりおりくん」（約 ¥800），下午搭車不用再排售票"
+   "<b>車子進不去的地方</b>：小町通是行人徒步區，司機在附近停車場等；集合地點當天跟司機約好",
+   "<b>週日很塞</b>：鎌倉到江之島的海岸公路常塞車，移動時間抓寬一點"
   ],
   items:[
-   {t:"07:30", tag:"交通", b:"日暮里 → 鎌倉", p:"JR 山手線到東京站，轉橫須賀線直達，約 1 小時 15 分", n:"東京站從山手線走到橫須賀線地下月台約 10 分鐘，跟著「横須賀線」指標走（已算在時間內）"},
-   {t:"08:50", b:"鎌倉站西口出發，走路到錢洗弁財天", p:"約 25 分鐘，前段平路、最後一段上坡", n:"出發前先在鎌倉站買江之電一日券。穿好走的鞋，1 月早上坡道可能結霜"},
-   {t:"09:15", b:"錢洗弁財天 洗錢", p:"社務所領籃子、買蠟燭和線香（約 ¥100），到洞窟泉水邊洗錢", n:"準備幾個 ¥5、¥100 硬幣和一張 ¥1,000 紙鈔，帶手帕擦乾。據說洗過的錢要花掉才會帶財運"},
-   {t:"10:00", b:"佐助稻荷神社", p:"走路約 10 分。整排紅色鳥居、很多白狐狸像，求事業運", n:"階梯多，慢慢走"},
-   {t:"10:30", b:"經御成通走回鎌倉站", p:"約 20 分。在地商店街，麵包店、咖啡店、雜貨店", n:"店家 10 點後陸續開門，所以回程才逛"},
-   {t:"11:00–12:45", fixed:true, b:"小町通自由行，各自吃午餐", p:"從西口穿過車站到東口。地瓜霜淇淋、現炸魚板、吻仔魚丼；伴手禮推薦豐島屋鳩サブレー", n:"週日中午人很多，2–3 人一組，熱門店 11 點先去排。1 月只有燙過的吻仔魚，不吃生食也能吃。想去鶴岡八幡宮（小町通盡頭 5 分鐘）或鎌倉大佛（江之電到長谷，來回約 1 小時）的可以自己去。用 LINE 分享位置"},
-   {t:"12:45", tag:"集合", b:"鎌倉站西口「時計台廣場」集合", n:"12:30 就開始往車站走，小町通路上很擠"},
-   {t:"13:00", tag:"交通", b:"江之電 鎌倉 → 江之島", p:"約 25 分鐘，沿海岸開，坐在車上看海最舒服", n:"週日下午江之電常要排隊進站 15–30 分鐘，所以提早集合"},
-   {t:"13:45", b:"新江之島水族館", p:"約 2 小時。海豚秀、水母區、相模灣大水槽，室內可以取暖", n:"成人約 ¥2,800，官網可先買電子票。海豚秀場次出發前查"},
-   {t:"約 16:00", b:"走弁天橋上江之島", p:"約 15 分。有時間就逛參道、吃丸燒章魚仙貝和烤蠑螺，參拜江島神社", n:"16:30 前還沒走到參道就跳過。島上店家 17–18 點陸續打烊，小吃要上山時買"},
-   {t:"16:30", b:"搭江之島 Escar 電扶梯上山頂", p:"收費，約 5 分鐘，不用爬樓梯"},
-   {t:"16:40", b:"江之島展望燈塔（Sea Candle）室內展望台看夕陽", p:"日落約 16:55。室內有玻璃窗不吹風；天黑後有冬季燈飾「湘南の宝石」", n:"門票＋庭園約 ¥500–700，出發前查。附近的 LONCAFE（法式吐司）也看得到海，有位子可以坐。超過 16:30 才離開水族館的話，就直接在弁天橋或水族館前的片瀨西濱看，會吹風"},
-   {t:"17:45", tag:"交通", b:"下山 → 片瀨江之島站 → 小田急到藤澤 → JR 上野東京線直達上野 → 日暮里", p:"下山加走到車站約 30 分；小田急到藤澤約 10 分，JR 到上野約 1 小時，再坐 1 站到日暮里。約 19:30–20:00 到，晚餐在上野或日暮里吃", n:"不經過週日晚上很擠的新宿。藤澤站搭往「上野・宇都宮・高崎」方向的東海道線"}
+   {t:"08:00", tag:"包車", b:"日暮里飯店門口上車", p:"約 1 小時 15 分到鎌倉"},
+   {ph:"zeniarai", t:"09:15", b:"錢洗弁財天 洗錢", p:"車子開到附近放大家下車，不用爬坡。社務所領籃子、買蠟燭和線香（約 ¥100），到洞窟泉水邊洗錢", n:"準備幾個 ¥5、¥100 硬幣和一張 ¥1,000 紙鈔，帶手帕擦乾。據說洗過的錢要花掉才會帶財運"},
+   {ph:"sasuke", t:"10:00", b:"佐助稻荷神社", p:"走路約 10 分。整排紅色鳥居、很多白狐狸像，求事業運", n:"階梯多，穿好走的鞋，早上可能結霜"},
+   {t:"10:30", b:"走下山，逛御成通到小町通", p:"約 20 分。御成通是在地商店街，麵包店、咖啡店、雜貨店", n:"店家 10 點後陸續開門"},
+   {ph:"komachi", t:"11:00–12:45", fixed:true, b:"小町通自由行，各自吃午餐", p:"地瓜霜淇淋、現炸魚板、吻仔魚丼；伴手禮推薦豐島屋鳩サブレー", n:"週日中午人很多，2–3 人一組，熱門店 11 點先去排。1 月只有燙過的吻仔魚，不吃生食也能吃。想去鶴岡八幡宮的可以自己去（小町通盡頭 5 分鐘）。用 LINE 分享位置"},
+   {t:"12:45", tag:"集合", b:"鎌倉站附近集合上車", n:"地點當天跟司機約好。12:30 開始往回走，小町通路上很擠"},
+   {ph:"daibutsu", t:"13:00", b:"鎌倉大佛（高德院）", p:"約 30 分鐘", n:"門票約 ¥300"},
+   {t:"13:45", tag:"包車", b:"沿海岸公路往江之島", p:"坐在車上看七里濱的海，約 30 分鐘"},
+   {ph:"aquarium", t:"14:15", b:"新江之島水族館", p:"約 2 小時。海豚秀、水母區、相模灣大水槽，室內可以取暖", n:"成人約 ¥2,800，官網可先買電子票。海豚秀場次出發前查"},
+   {t:"16:15", b:"開車上江之島，搭 Escar 電扶梯上山頂", p:"有時間就逛參道、吃丸燒章魚仙貝和烤蠑螺、參拜江島神社", n:"島上店家 17–18 點陸續打烊，小吃要上山時買"},
+   {ph:"seacandle", t:"16:40", b:"江之島展望燈塔（Sea Candle）室內展望台看夕陽", p:"日落約 16:55。室內有玻璃窗不吹風；天黑後有冬季燈飾「湘南の宝石」", n:"門票＋庭園約 ¥500–700。附近 LONCAFE（法式吐司）也看得到海。不想超時就 16:15 在弁天橋看夕陽，17:00 上車"},
+   {t:"17:30", tag:"包車", b:"下山上車，回日暮里", p:"約 19:00–19:30 到，晚餐在上野或日暮里吃"}
   ]}},
  {id:"d7", m:"1月", d:"25", w:"一", title:"回台灣", stay:"16:35 起飛", items:[
-  {t:"上午", b:"退房，行李寄飯店；谷中銀座散步", p:"谷中是有名的貓街，商店街有很多貓咪主題小店和街貓", tag:"貓"},
+  {ph:"yanaka", t:"上午", b:"退房，行李寄飯店；谷中銀座散步", p:"谷中是有名的貓街，商店街有很多貓咪主題小店和街貓", tag:"貓"},
   {slot:"d7-lunch", t:"11:30", label:"1/25 午餐", area:"日暮里・谷中銀座", hint:"簡單快速，12:45 前要吃完"},
   {t:"13:00", b:"取行李，日暮里站搭 Skyliner → 成田機場", p:"約 36–41 分鐘", tag:"交通"},
   {t:"14:00", b:"抵達機場報到", p:"國際線建議起飛前 2.5 小時到"},
@@ -419,10 +457,28 @@ document.getElementById("days").innerHTML = DAYS.map(d => `
    <div class="dayhead"><h3>${esc(d.title)}</h3><span class="stay">${esc(d.stay)}</span></div>
    <ol class="tl">${d.items.map(i => i.slot
      ? `<li class="slot"><span class="t">${esc(i.t)}</span>${ticket(i)}</li>`
-     : `<li class="${i.fixed ? "fixed-meal" : ""}"><span class="t">${esc(i.t)}</span><div class="what">${i.tag ? `<span class="tag">${esc(i.tag)}</span>` : ""}<b>${esc(i.b)}</b>${i.p ? `<p>${esc(i.p)}</p>` : ""}</div></li>`).join("")}
+     : `<li class="${i.fixed ? "fixed-meal" : ""}"><span class="t">${esc(i.t)}</span><div class="what">${pola(i.ph)}${i.tag ? `<span class="tag">${esc(i.tag)}</span>` : ""}<b>${esc(i.b)}</b>${i.p ? `<p>${esc(i.p)}</p>` : ""}</div></li>`).join("")}
    </ol>${d.backup ? backupHtml(d.backup) : ""}
   </div>
  </article>`).join("");
+
+// 小相框：點了用 dialog 放大
+function pola(k){
+  const p = PHOTOS[k]; if (!p) return "";
+  return `<button type="button" class="pola" data-ph="${esc(k)}" aria-label="看大圖：${esc(p.cap)}"><img src="${esc(p.s)}" alt="${esc(p.cap)}" loading="lazy" referrerpolicy="no-referrer"></button>`;
+}
+const lb = document.getElementById("lb");
+document.addEventListener("click", e => {
+  const b = e.target.closest(".pola"); if (!b) return;
+  const p = PHOTOS[b.dataset.ph]; if (!p) return;
+  const img = document.getElementById("lb-img");
+  img.src = p.l; img.alt = p.cap;
+  document.getElementById("lb-t").textContent = p.cap;
+  document.getElementById("lb-c").innerHTML = `照片：${esc(p.a || "Wikimedia Commons")}／${esc(p.lic)}・<a href="${esc(p.u)}" target="_blank" rel="noopener">來源</a>`;
+  lb.showModal();
+});
+document.getElementById("lb-x").onclick = () => lb.close();
+lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
 
 // tips 是寫死在上面的內容（含 <b>），不是使用者輸入
 function backupHtml(bk){
@@ -430,7 +486,7 @@ function backupHtml(bk){
    <div class="bk-body">
     <ul class="bk-tips">${bk.tips.map(x => `<li>${x}</li>`).join("")}</ul>
     <ol class="bk">${bk.items.map(i => `<li><span class="t">${esc(i.t)}</span>
-      <div class="what">${i.tag ? `<span class="tag">${esc(i.tag)}</span>` : ""}<b>${esc(i.b)}</b>${i.p ? `<p>${esc(i.p)}</p>` : ""}</div>
+      <div class="what">${pola(i.ph)}${i.tag ? `<span class="tag">${esc(i.tag)}</span>` : ""}<b>${esc(i.b)}</b>${i.p ? `<p>${esc(i.p)}</p>` : ""}</div>
       ${i.n ? `<div class="n"><b>備註</b>${esc(i.n)}</div>` : "<div></div>"}</li>`).join("")}</ol>
    </div></details>`;
 }
